@@ -81,10 +81,6 @@ class DecoupledKitCreateCommand extends CreateCommand implements BuilderAwareInt
 
         $region = strtolower($options['region'] ?? '');
 
-        // Terminus 4's create() reads option keys such as vcs-provider
-        // directly from this array, and a direct method call does not merge
-        // in the parameter defaults, so they must be passed explicitly.
-        // Terminus 3 ignores the extra keys.
         $this->create($site_name, $label, $upstream_id, [
             'org' => $options['org'],
             'region' => $region,
