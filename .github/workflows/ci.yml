@@ -1,6 +1,15 @@
-name: PHP Compatibility
+name: CI
+
 on:
   push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  TERMINUS_HIDE_UPDATE_MESSAGE: 1
 
 jobs:
   phpcompatibility:
@@ -8,8 +17,66 @@ jobs:
     name: PHP Compatibility
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v5
       - name: PHPCompatibility
         uses: pantheon-systems/phpcompatibility-action@v1
         with:
           test-versions: 7.4-
+
+  lint:
+    runs-on: ubuntu-latest
+    name: Lint
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+      - name: Dependencies
+        run: composer install
+      - name: Lint
+        run: composer lint
+
+  code-style:
+    runs-on: ubuntu-latest
+    name: Code Style
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+      - name: Dependencies
+        run: composer install
+      - name: Style
+        run: composer cs
+
+  functional:
+    runs-on: ubuntu-latest
+    name: Functional
+    needs: [lint]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+      - name: Install Terminus
+        run: |
+          mkdir -p ~/terminus && cd ~/terminus
+          curl -L https://github.com/pantheon-systems/terminus/releases/download/3.6.2/terminus.phar -o terminus
+          chmod +x terminus
+          echo "$HOME/terminus" >> "$GITHUB_PATH"
+      - name: Check Terminus version
+        run: terminus --version
+      - name: Dependencies
+        run: composer install
+      - name: Install test tools
+        run: composer install-tools
+      - name: Install plugin
+        run: terminus self:plugin:install ${{ github.workspace }}
+      - name: Functional
+        run: composer functional

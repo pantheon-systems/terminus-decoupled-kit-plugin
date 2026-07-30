@@ -41,11 +41,11 @@ class DecoupledKitCreateCommand extends CreateCommand implements BuilderAwareInt
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Pantheon\Terminus\Exceptions\TerminusException
      */
-    public function createProject($site_name, $label, $upstream_id = null, $options = ['org' => null, 'region' => null, 'cms' => null, 'install-cms' => TRUE])
+    public function createProject($site_name, $label, $upstream_id = null, $options = ['org' => null, 'region' => null, 'cms' => null, 'install-cms' => true])
     {
         $install_cms = filter_var($options['install-cms'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-        if ($install_cms === NULL) {
-          throw new TerminusException('Invalid value: --install-cms must be a boolean.');
+        if ($install_cms === null) {
+            throw new TerminusException('Invalid value: --install-cms must be a boolean.');
         }
 
         $cms = strtolower($options['cms']);
@@ -86,15 +86,15 @@ class DecoupledKitCreateCommand extends CreateCommand implements BuilderAwareInt
         $this->log()->notice("Installing {cms} on {site_name}", ['cms' => $options['cms'], 'site_name' => $site_name]);
 
         if ($cms == 'drupal' || $cms == 'd10' || $cms == 'd9' || $cms == 'drupal 9' || $cms == 'drupal 10') {
-          $install_cms && $this->_exec('terminus drush ' . $site_name . '.dev -- site-install pantheon_decoupled_profile -y');
-          $this->log()->notice("Now let's create your front-end project...");
+            $install_cms && $this->_exec('terminus drush ' . $site_name . '.dev -- site-install pantheon_decoupled_profile -y');
+            $this->log()->notice("Now let's create your front-end project...");
         }
 
         if ($cms == 'wordpress' || $cms == 'wp') {
-          $install_cms && $this->_exec('terminus wp ' . $site_name . '.dev -- core install --prompt=title,admin_user,admin_email,admin_password');
-          $install_cms && $this->_exec('terminus wp ' . $site_name . '.dev rewrite structure \'/%postname%/\'');
-          $install_cms && $this->_exec('terminus wp ' . $site_name . '.dev pantheon cache purge-all --no-interaction');
-          $this->log()->notice("Now let's create your front-end project...");
+            $install_cms && $this->_exec('terminus wp ' . $site_name . '.dev -- core install --prompt=title,admin_user,admin_email,admin_password');
+            $install_cms && $this->_exec('terminus wp ' . $site_name . '.dev rewrite structure \'/%postname%/\'');
+            $install_cms && $this->_exec('terminus wp ' . $site_name . '.dev pantheon cache purge-all --no-interaction');
+            $this->log()->notice("Now let's create your front-end project...");
         }
 
         $this->_exec('npm init pantheon-decoupled-kit@canary -- --cmsType ' . $cms_type . ' --cmsEndpoint=' . $cms_endpont);
@@ -119,21 +119,20 @@ class DecoupledKitCreateCommand extends CreateCommand implements BuilderAwareInt
     public function interact(InputInterface $input, OutputInterface $output, AnnotationData $annotationData)
     {
         if (!$input->getArgument('site_name')) {
-          $site_name = $this->io()->ask('Choose your site name', 'my-site-name');
-          $input->setArgument('site_name', $site_name);
+            $site_name = $this->io()->ask('Choose your site name', 'my-site-name');
+            $input->setArgument('site_name', $site_name);
         }
         if (!$input->getArgument('label')) {
-          $label = $this->io()->ask('Choose your site label', 'My Site Label');
-          $input->setArgument('label', $label);
+            $label = $this->io()->ask('Choose your site label', 'My Site Label');
+            $input->setArgument('label', $label);
         }
 
         $upstream_arg = $input->getArgument('upstream_id');
         if (!$input->getOption('cms') && !isset($upstream_arg)) {
-          $cms = $this->io()->choice('Choose your CMS back-end', ['Drupal 10', 'Drupal 9', 'WordPress']);
-          $input->setOption('cms', $cms);
-        }
-        else {
-          $input->setOption('cms', 'any');
+            $cms = $this->io()->choice('Choose your CMS back-end', ['Drupal 10', 'Drupal 9', 'WordPress']);
+            $input->setOption('cms', $cms);
+        } else {
+            $input->setOption('cms', 'any');
         }
     }
 }
