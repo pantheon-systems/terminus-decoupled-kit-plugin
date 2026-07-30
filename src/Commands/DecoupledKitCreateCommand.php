@@ -81,7 +81,23 @@ class DecoupledKitCreateCommand extends CreateCommand implements BuilderAwareInt
 
         $region = strtolower($options['region'] ?? '');
 
-        $this->create($site_name, $label, $upstream_id, ['org' => $options['org'], 'region' => $region]);
+        // Terminus 4's create() reads option keys such as vcs-provider
+        // directly from this array, and a direct method call does not merge
+        // in the parameter defaults, so they must be passed explicitly.
+        // Terminus 3 ignores the extra keys.
+        $this->create($site_name, $label, $upstream_id, [
+            'org' => $options['org'],
+            'region' => $region,
+            'vcs-provider' => 'pantheon',
+            'vcs-org' => null,
+            'visibility' => 'private',
+            'create-repo' => true,
+            'repository-name' => null,
+            'skip-clone-repo' => false,
+            'vcs-host' => null,
+            'build-path' => null,
+            'vcs-token' => null,
+        ]);
 
         $this->log()->notice("Installing {cms} on {site_name}", ['cms' => $options['cms'], 'site_name' => $site_name]);
 
